@@ -587,6 +587,7 @@ sensor:
   # 1260    Current event code1                      R    HEX    1    See TB05
   # 1268    Current event code2                      R    HEX    1    See TB16
   # 1270     The residual capacity code              R    HEX    1    See TB06
+  # 1278    FET state event code                     R    HEX    1    See binary_sensor below
 
   # System Parameter    reg. 1300...1367
   # System Function     reg. 1400...1448
@@ -599,3 +600,53 @@ sensor:
   # EMS Info C          reg. 2200...2248
   #
   # See docs/XZH BMS Modbus-RTU Protocol.pdf
+
+binary_sensor:
+  # Pack Info C, FET state events (FC 0x01, read coils). Each bit is its own coil:
+  #
+  # 1278    bit 0  Discharge MOSFET on    1:on 0:off
+  # 1279    bit 1  Charge MOSFET on       1:on 0:off
+  # 127A    bit 2  Current limit MOSFET   1:on 0:off
+  # 127B    bit 3  Heating on             1:on 0:off
+  # 127C-127F      Reserved
+  #
+  # The protocol asks for coil counts in multiples of 8, so the internal padding
+  # entity at 0x127F stretches the request to one full byte (0x1278, 8 coils).
+  # See docs/XZH BMS Modbus-RTU Protocol V0.3.md, table 4.8
+  - platform: modbus_controller
+    modbus_controller_id: bms0
+    name: "discharge mosfet"
+    address: 0x1278
+    register_type: coil
+    icon: "mdi:battery-arrow-down"
+
+  - platform: modbus_controller
+    modbus_controller_id: bms0
+    name: "charge mosfet"
+    address: 0x1279
+    register_type: coil
+    icon: "mdi:battery-arrow-up"
+
+  - platform: modbus_controller
+    modbus_controller_id: bms0
+    name: "current limit mosfet"
+    address: 0x127A
+    register_type: coil
+    icon: "mdi:current-dc"
+    entity_category: diagnostic
+
+  - platform: modbus_controller
+    modbus_controller_id: bms0
+    name: "heating"
+    address: 0x127B
+    register_type: coil
+    icon: "mdi:radiator"
+    entity_category: diagnostic
+
+  - platform: modbus_controller
+    modbus_controller_id: bms0
+    id: fet_state_padding
+    internal: true
+    address: 0x127F
+    register_type: coil
+    reuse_previous_range: true
