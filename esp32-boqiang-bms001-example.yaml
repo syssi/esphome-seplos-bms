@@ -153,8 +153,63 @@ sensor:
       name: "state of health"
     port_voltage:
       name: "port voltage"
+    # Alarm event bitmask sensors
+    alarm_event1_bitmask:
+      name: "alarm event 1 bitmask"
+    alarm_event2_bitmask:
+      name: "alarm event 2 bitmask"
+    alarm_event3_bitmask:
+      name: "alarm event 3 bitmask"
+    alarm_event4_bitmask:
+      name: "alarm event 4 bitmask"
+    alarm_event5_bitmask:
+      name: "alarm event 5 bitmask"
+    alarm_event6_bitmask:
+      name: "alarm event 6 bitmask"
+    alarm_event7_bitmask:
+      name: "alarm event 7 bitmask"
+    alarm_event8_bitmask:
+      name: "alarm event 8 bitmask"
+    # Balancing and disconnection sensors
+    balancing_bitmask:
+      name: "balancing bitmask"
+    disconnection_bitmask:
+      name: "disconnection bitmask"
+    system_status_bitmask:
+      name: "system status bitmask"
 
 binary_sensor:
   - platform: seplos_bms
     online_status:
       name: "online status"
+    charging:
+      name: "charging"
+    discharging:
+      name: "discharging"
+    voltage_protection:
+      name: "voltage protection"
+    temperature_protection:
+      name: "temperature protection"
+    current_protection:
+      name: "current protection"
+    soc_protection:
+      name: "soc protection"
+    balancing:
+      name: "balancing"
+    warning:
+      name: "warning"
+    protection:
+      name: "protection"
+    system_fault:
+      name: "system fault"
+
+text_sensor:
+  - platform: seplos_bms
+    errors:
+      name: "errors"
+    warning:
+      name: "warning"
+    protection:
+      name: "protection"
+    system_fault:
+      name: "system fault"
