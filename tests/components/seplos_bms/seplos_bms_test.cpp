@@ -262,7 +262,7 @@ TEST(SeplosBmsAlarmTest, TextsPerCategory) {
   frame[ALARM_FRAME_EVENTS_OFFSET + EVENT2] = 0x06;  // cell overvoltage protection, cell low voltage alarm
   frame[ALARM_FRAME_EVENTS_OFFSET + EVENT5] = 0x01;  // charge overcurrent alarm
   frame[ALARM_FRAME_EVENTS_OFFSET + EVENT6] = 0x02;  // intermittent recharge waiting
-  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT8] = 0x01;  // EEP storage fault
+  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT8] = 0x01;  // EEPROM storage fault
 
   TestableSeplosBms bms;
   AlarmSensors alarms;
@@ -271,10 +271,10 @@ TEST(SeplosBmsAlarmTest, TextsPerCategory) {
   bms.on_seplos_modbus_data(frame);
 
   EXPECT_EQ(alarms.errors.state, "Cell overvoltage protection; Cell low voltage alarm; Charge overcurrent alarm; "
-                                 "Intermittent recharge waiting; EEP storage fault");
+                                 "Intermittent recharge waiting; EEPROM storage fault");
   EXPECT_EQ(alarms.warning_text.state, "Cell low voltage alarm; Charge overcurrent alarm");
   EXPECT_EQ(alarms.protection_text.state, "Cell overvoltage protection");
-  EXPECT_EQ(alarms.system_fault_text.state, "EEP storage fault");
+  EXPECT_EQ(alarms.system_fault_text.state, "EEPROM storage fault");
   EXPECT_TRUE(alarms.warning.state);
   EXPECT_TRUE(alarms.protection.state);
   EXPECT_TRUE(alarms.system_fault.state);
@@ -301,20 +301,19 @@ TEST(SeplosBmsAlarmTest, EnvironmentTemperature) {
 
   bms.on_seplos_modbus_data(alarm_frame_with(EVENT4, 0x03));
 
-  EXPECT_EQ(alarms.errors.state, "Environment high temp alarm; Environment overtemp protection");
-  EXPECT_EQ(alarms.warning_text.state, "Environment high temp alarm");
-  EXPECT_EQ(alarms.protection_text.state, "Environment overtemp protection");
+  EXPECT_EQ(alarms.errors.state, "Environment high temperature alarm; Environment overtemperature protection");
+  EXPECT_EQ(alarms.warning_text.state, "Environment high temperature alarm");
+  EXPECT_EQ(alarms.protection_text.state, "Environment overtemperature protection");
   EXPECT_TRUE(protection.temperature.state);
 }
 
-// Internal ("Inside bit") and reserved bits are kept out of the texts and the summary binary sensors,
-// but not out of the bitmasks
-TEST(SeplosBmsAlarmTest, InternalAndReservedBitsAreSkipped) {
+// Internal bits ("Inside bit") are kept out of the texts and the summary binary sensors, but not out of the
+// bitmasks
+TEST(SeplosBmsAlarmTest, InternalBitsAreSkipped) {
   std::vector<uint8_t> frame = ALARM_FRAME;
-  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT4] = 0x80;  // reserved
   frame[ALARM_FRAME_EVENTS_OFFSET + EVENT6] = 0x80;  // inside bit
   frame[ALARM_FRAME_EVENTS_OFFSET + EVENT7] = 0xCF;  // all inside bits
-  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT8] = 0xE0;  // all inside bits
+  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT8] = 0xC0;  // all inside bits
 
   TestableSeplosBms bms;
   AlarmSensors alarms;
@@ -336,6 +335,21 @@ TEST(SeplosBmsAlarmTest, InternalAndReservedBitsAreSkipped) {
   EXPECT_EQ(alarms.errors.state, "Automatic charging waiting");
 }
 
+TEST(SeplosBmsAlarmTest, SecondaryTripAndCalendar) {
+  std::vector<uint8_t> frame = ALARM_FRAME;
+  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT4] = 0x80;  // secondary trip protection
+  frame[ALARM_FRAME_EVENTS_OFFSET + EVENT8] = 0x20;  // calendar not synchronized
+
+  TestableSeplosBms bms;
+  AlarmSensors alarms;
+  alarms.attach(bms);
+
+  bms.on_seplos_modbus_data(frame);
+
+  EXPECT_EQ(alarms.protection_text.state, "Secondary trip protection");
+  EXPECT_EQ(alarms.system_fault_text.state, "Calendar not synchronized");
+}
+
 // Every bit belongs to exactly one category. States (waiting, heating) are listed in errors only.
 TEST(SeplosBmsAlarmTest, CategoryOfEveryBit) {
   struct Masks {
@@ -344,9 +358,9 @@ TEST(SeplosBmsAlarmTest, CategoryOfEveryBit) {
   };
   const Masks events[] = {
       {EVENT1, 0x00, 0x00, 0xFF, 0x00, 0x00}, {EVENT2, 0x55, 0xAA, 0x00, 0x00, 0x00},
-      {EVENT3, 0x55, 0xAA, 0x00, 0x00, 0x00}, {EVENT4, 0x25, 0x1A, 0x00, 0x40, 0x80},
+      {EVENT3, 0x55, 0xAA, 0x00, 0x00, 0x00}, {EVENT4, 0x25, 0x9A, 0x00, 0x40, 0x00},
       {EVENT5, 0x05, 0xFA, 0x00, 0x00, 0x00}, {EVENT6, 0x04, 0x39, 0x40, 0x02, 0x80},
-      {EVENT7, 0x00, 0x00, 0x00, 0x30, 0xCF}, {EVENT8, 0x00, 0x00, 0x1F, 0x00, 0xE0},
+      {EVENT7, 0x00, 0x00, 0x00, 0x30, 0xCF}, {EVENT8, 0x00, 0x00, 0x3F, 0x00, 0xC0},
   };
 
   for (const auto &e : events) {

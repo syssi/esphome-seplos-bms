@@ -29,7 +29,7 @@ static constexpr uint8_t MAX_NO_RESPONSE_COUNT = 5;
 static constexpr uint8_t VOLTAGE_PROTECTION_MASK = 0xAA;
 // alarm_event3: bits 1, 3, 5, 7 (charge/discharge over-/undertemperature protection)
 static constexpr uint8_t TEMPERATURE_PROTECTION_MASK = 0xAA;
-// alarm_event4: bits 1, 3 (environment over-/undertemperature protection), 4 (power overtemperature protection)
+// alarm_event4: bits 1, 3 (environment over-/undertemperature protection), 4 (MOSFET overtemperature protection)
 static constexpr uint8_t ENVIRONMENT_TEMPERATURE_PROTECTION_MASK = 0x1A;
 // alarm_event5: bits 1, 3 (overcurrent protection), 4, 5 (transient/short circuit protection), 6, 7 (lockouts)
 static constexpr uint8_t CURRENT_PROTECTION_MASK = 0xFA;
@@ -38,7 +38,7 @@ static constexpr uint8_t SOC_PROTECTION_MASK = 0x08;
 
 // What a set alarm event bit means for the user
 enum class AlarmCategory : uint8_t {
-  INTERNAL,      // undocumented bit used internally by the BMS or reserved bit
+  INTERNAL,      // undocumented bit used internally by the BMS ("Inside bit")
   STATE,         // operating state, e.g. waiting for a recharge
   WARNING,       // a limit was reached, the BMS did not act yet
   PROTECTION,    // the BMS acted, e.g. by opening the charge or discharge switch
@@ -52,14 +52,14 @@ struct AlarmBit {
 
 // clang-format off
 // Meaning of each bit of the alarm events 1-8 (Table 13 of the protocol). Internal bits ("Inside bit")
-// and reserved bits are kept out of the text sensors, but still published by the bitmask sensors.
+// are kept out of the text sensors, but still published by the bitmask sensors.
 static constexpr AlarmBit ALARM_EVENT_BITS[8][8] = {
     {  // Alarm event 1: hardware faults
         {"Voltage sensor fault", AlarmCategory::SYSTEM_FAULT},
         {"Temperature sensor fault", AlarmCategory::SYSTEM_FAULT},
         {"Current sensor fault", AlarmCategory::SYSTEM_FAULT},
         {"Key switch fault", AlarmCategory::SYSTEM_FAULT},
-        {"Cell voltage dropout fault", AlarmCategory::SYSTEM_FAULT},
+        {"Cell voltage difference fault", AlarmCategory::SYSTEM_FAULT},
         {"Charge switch fault", AlarmCategory::SYSTEM_FAULT},
         {"Discharge switch fault", AlarmCategory::SYSTEM_FAULT},
         {"Current limit switch fault", AlarmCategory::SYSTEM_FAULT}
@@ -75,24 +75,24 @@ static constexpr AlarmBit ALARM_EVENT_BITS[8][8] = {
         {"Pack undervoltage protection", AlarmCategory::PROTECTION}
     },
     {  // Alarm event 3: cell temperature
-        {"Charge high temp alarm", AlarmCategory::WARNING},
-        {"Charge overtemp protection", AlarmCategory::PROTECTION},
-        {"Charge low temp alarm", AlarmCategory::WARNING},
-        {"Charge undertemp protection", AlarmCategory::PROTECTION},
-        {"Discharge high temp alarm", AlarmCategory::WARNING},
-        {"Discharge overtemp protection", AlarmCategory::PROTECTION},
-        {"Discharge low temp alarm", AlarmCategory::WARNING},
-        {"Discharge undertemp protection", AlarmCategory::PROTECTION}
+        {"Charge high temperature alarm", AlarmCategory::WARNING},
+        {"Charge overtemperature protection", AlarmCategory::PROTECTION},
+        {"Charge low temperature alarm", AlarmCategory::WARNING},
+        {"Charge undertemperature protection", AlarmCategory::PROTECTION},
+        {"Discharge high temperature alarm", AlarmCategory::WARNING},
+        {"Discharge overtemperature protection", AlarmCategory::PROTECTION},
+        {"Discharge low temperature alarm", AlarmCategory::WARNING},
+        {"Discharge undertemperature protection", AlarmCategory::PROTECTION}
     },
     {  // Alarm event 4: environment and power temperature
-        {"Environment high temp alarm", AlarmCategory::WARNING},
-        {"Environment overtemp protection", AlarmCategory::PROTECTION},
-        {"Environment low temp alarm", AlarmCategory::WARNING},
-        {"Environment undertemp protection", AlarmCategory::PROTECTION},
-        {"Power overtemp protection", AlarmCategory::PROTECTION},
-        {"Power high temp alarm", AlarmCategory::WARNING},
-        {"Cell low temp heating", AlarmCategory::STATE},
-        {nullptr, AlarmCategory::INTERNAL}
+        {"Environment high temperature alarm", AlarmCategory::WARNING},
+        {"Environment overtemperature protection", AlarmCategory::PROTECTION},
+        {"Environment low temperature alarm", AlarmCategory::WARNING},
+        {"Environment undertemperature protection", AlarmCategory::PROTECTION},
+        {"MOSFET overtemperature protection", AlarmCategory::PROTECTION},
+        {"MOSFET high temperature alarm", AlarmCategory::WARNING},
+        {"Cell low temperature heating", AlarmCategory::STATE},
+        {"Secondary trip protection", AlarmCategory::PROTECTION}
     },
     {  // Alarm event 5: current
         {"Charge overcurrent alarm", AlarmCategory::WARNING},
@@ -125,12 +125,12 @@ static constexpr AlarmBit ALARM_EVENT_BITS[8][8] = {
         {nullptr, AlarmCategory::INTERNAL}
     },
     {  // Alarm event 8: storage, clock and calibration
-        {"EEP storage fault", AlarmCategory::SYSTEM_FAULT},
-        {"RTC error", AlarmCategory::SYSTEM_FAULT},
+        {"EEPROM storage fault", AlarmCategory::SYSTEM_FAULT},
+        {"Real-time clock error", AlarmCategory::SYSTEM_FAULT},
         {"Voltage calibration not performed", AlarmCategory::SYSTEM_FAULT},
         {"Current calibration not performed", AlarmCategory::SYSTEM_FAULT},
         {"Zero calibration not performed", AlarmCategory::SYSTEM_FAULT},
-        {nullptr, AlarmCategory::INTERNAL},
+        {"Calendar not synchronized", AlarmCategory::SYSTEM_FAULT},
         {nullptr, AlarmCategory::INTERNAL},
         {nullptr, AlarmCategory::INTERNAL}
     }
@@ -369,10 +369,10 @@ void SeplosBms::on_alarm_data_(const std::vector<uint8_t> &data) {
 
   // Voltage alarms (alarm_event2, Table 13)
   ESP_LOGD(TAG, "Alarm event 2 (voltage): 0x%02X", alarm_event2);
-  ESP_LOGD(TAG, "  Bit0 Monomer high voltage alarm: %s", ONOFF(alarm_event2 & 0x01));
-  ESP_LOGD(TAG, "  Bit1 Monomer overvoltage protection: %s", ONOFF(alarm_event2 & 0x02));
-  ESP_LOGD(TAG, "  Bit2 Monomer low voltage alarm: %s", ONOFF(alarm_event2 & 0x04));
-  ESP_LOGD(TAG, "  Bit3 Monomer under voltage protection: %s", ONOFF(alarm_event2 & 0x08));
+  ESP_LOGD(TAG, "  Bit0 Cell high voltage alarm: %s", ONOFF(alarm_event2 & 0x01));
+  ESP_LOGD(TAG, "  Bit1 Cell overvoltage protection: %s", ONOFF(alarm_event2 & 0x02));
+  ESP_LOGD(TAG, "  Bit2 Cell low voltage alarm: %s", ONOFF(alarm_event2 & 0x04));
+  ESP_LOGD(TAG, "  Bit3 Cell undervoltage protection: %s", ONOFF(alarm_event2 & 0x08));
   ESP_LOGD(TAG, "  Bit4 Total voltage high alarm: %s", ONOFF(alarm_event2 & 0x10));
   ESP_LOGD(TAG, "  Bit5 Total voltage overvoltage protection: %s", ONOFF(alarm_event2 & 0x20));
   ESP_LOGD(TAG, "  Bit6 Total voltage low alarm: %s", ONOFF(alarm_event2 & 0x40));
