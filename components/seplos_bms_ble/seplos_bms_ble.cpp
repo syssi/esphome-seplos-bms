@@ -2,6 +2,9 @@
 #include "esphome/core/log.h"
 #include "esphome/core/helpers.h"
 
+#include <algorithm>
+#include <cinttypes>
+
 // Fallback for ESPHome < 2026.10.0
 #ifndef ESPHOME_LOG_TAG
 #define ESPHOME_LOG_TAG(name, tag) static const char *const name = tag
@@ -27,6 +30,15 @@ static uint16_t crc_xmodem(const uint8_t *data, uint16_t len) {
 ESPHOME_LOG_TAG(TAG, "seplos_bms_ble");
 
 static constexpr size_t MAX_HEX_DUMP_BYTES = 100;
+
+// Combines per-cell state bytes (first byte = cells 1-8, bit 0 = cell 1) into one bitmask
+static uint32_t decode_cell_bitmask(const std::vector<uint8_t> &data, size_t offset, uint8_t bytes) {
+  uint32_t bitmask = 0;
+  for (uint8_t i = 0; i < bytes; i++) {
+    bitmask |= uint32_t(data[offset + i]) << (8 * i);
+  }
+  return bitmask;
+}
 
 static void log_hex_chunked(const char *tag, const uint8_t *data, size_t size) {
   char buf[format_hex_pretty_size(100)];
@@ -1212,39 +1224,34 @@ void SeplosBmsBle::decode_single_machine_data_(const std::vector<uint8_t> &data)
     }
   }
 
-  // Balancing states (M/8 bytes where M is number of cells)
-  size_t balancing_offset = alarm_offset + custom_alarm_volume;
-  uint8_t balancing_bytes = (cells + 7) / 8;  // Round up to next byte
-  ESP_LOGD(TAG, "Balancing states (%d bytes):", balancing_bytes);
+  // Balancing and disconnection states: M/8 bytes each, where M is the number of cells.
+  // The first byte holds cells 1-8 with bit 0 = cell 1, so the bitmasks use bit n = cell n+1
+  // like the seplos_bms component.
+  const uint8_t state_cells = std::min<uint8_t>(cells, 24);
+  const uint8_t state_bytes = (state_cells + 7) / 8;
+  const size_t balancing_offset = alarm_offset + custom_alarm_volume;
+  const size_t disconnection_offset = balancing_offset + (cells + 7) / 8;
+  if (disconnection_offset + state_bytes > data.size()) {
+    ESP_LOGW(TAG, "Status frame too short for balancing and disconnection states");
+    return;
+  }
 
-  for (uint8_t i = 0; i < balancing_bytes; i++) {
-    uint8_t balancing_state = data[balancing_offset + i];
-    ESP_LOGD(TAG, "  Balancing state byte %d: 0x%02X", i + 1, balancing_state);
-
-    for (uint8_t bit = 0; bit < 8; bit++) {
-      uint8_t cell = i * 8 + bit + 1;
-      if (cell <= cells && (balancing_state & (1 << bit))) {
-        ESP_LOGD(TAG, "    - Cell %d balancing", cell);
-      }
+  const uint32_t balancing_bitmask = decode_cell_bitmask(data, balancing_offset, state_bytes);
+  const uint32_t disconnection_bitmask = decode_cell_bitmask(data, disconnection_offset, state_bytes);
+  ESP_LOGD(TAG, "Balancing bitmask: 0x%06" PRIX32, balancing_bitmask);
+  ESP_LOGD(TAG, "Disconnection bitmask: 0x%06" PRIX32, disconnection_bitmask);
+  for (uint8_t cell = 0; cell < state_cells; cell++) {
+    if (balancing_bitmask & (1UL << cell)) {
+      ESP_LOGD(TAG, "  Cell %d balancing", cell + 1);
+    }
+    if (disconnection_bitmask & (1UL << cell)) {
+      ESP_LOGD(TAG, "  Cell %d disconnected", cell + 1);
     }
   }
 
-  // Disconnected states (M/8 bytes where M is number of cells)
-  size_t disconnected_offset = balancing_offset + balancing_bytes;
-  uint8_t disconnected_bytes = (cells + 7) / 8;  // Round up to next byte
-  ESP_LOGD(TAG, "Disconnected states (%d bytes):", disconnected_bytes);
-
-  for (uint8_t i = 0; i < disconnected_bytes; i++) {
-    uint8_t disconnected_state = data[disconnected_offset + i];
-    ESP_LOGD(TAG, "  Disconnected state byte %d: 0x%02X", i + 1, disconnected_state);
-
-    for (uint8_t bit = 0; bit < 8; bit++) {
-      uint8_t cell = i * 8 + bit + 1;
-      if (cell <= cells && (disconnected_state & (1 << bit))) {
-        ESP_LOGD(TAG, "    - Cell %d disconnected", cell);
-      }
-    }
-  }
+  this->publish_state_(this->balancing_bitmask_sensor_, (float) balancing_bitmask);
+  this->publish_state_(this->balancing_binary_sensor_, balancing_bitmask != 0);
+  this->publish_state_(this->disconnection_bitmask_sensor_, (float) disconnection_bitmask);
 
   if (protection_offset + 24 < data.size()) {
     char hex_buf[format_hex_pretty_size(MAX_HEX_DUMP_BYTES)];
@@ -1261,6 +1268,7 @@ void SeplosBmsBle::dump_config() {  // NOLINT(google-readability-function-size,r
   LOG_BINARY_SENSOR("", "Discharging", this->discharging_binary_sensor_);
   LOG_BINARY_SENSOR("", "Limiting current", this->limiting_current_binary_sensor_);
   LOG_BINARY_SENSOR("", "Online status", this->online_status_binary_sensor_);
+  LOG_BINARY_SENSOR("", "Balancing", this->balancing_binary_sensor_);
 
   LOG_SENSOR("", "Total voltage", this->total_voltage_sensor_);
   LOG_SENSOR("", "Current", this->current_sensor_);
@@ -1325,6 +1333,8 @@ void SeplosBmsBle::dump_config() {  // NOLINT(google-readability-function-size,r
   LOG_SENSOR("", "Alarm Event 6 Bitmask", this->alarm_event6_bitmask_sensor_);
   LOG_SENSOR("", "Alarm Event 7 Bitmask", this->alarm_event7_bitmask_sensor_);
   LOG_SENSOR("", "Alarm Event 8 Bitmask", this->alarm_event8_bitmask_sensor_);
+  LOG_SENSOR("", "Balancing Bitmask", this->balancing_bitmask_sensor_);
+  LOG_SENSOR("", "Disconnection Bitmask", this->disconnection_bitmask_sensor_);
 
   LOG_TEXT_SENSOR("", "Device model", this->device_model_text_sensor_);
   LOG_TEXT_SENSOR("", "Hardware version", this->hardware_version_text_sensor_);
