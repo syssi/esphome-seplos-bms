@@ -196,6 +196,24 @@ TEST(SeplosBmsBleStatusTest, AlarmEvents) {
   EXPECT_FLOAT_EQ(ev8.state, 0.0f);
 }
 
+TEST(SeplosBmsBleStatusTest, ConsolidatedAlarmTexts) {
+  // Alarm events 1-8 of SINGLE_MACHINE_FRAME start at offset 71
+  std::vector<uint8_t> frame = SINGLE_MACHINE_FRAME;
+  frame[71] = 0x10;  // alarm event 1 bit 4: cell voltage difference fault
+  frame[74] = 0x30;  // alarm event 4 bits 4, 5: MOSFET overtemperature protection, MOSFET high temperature alarm
+  frame[78] = 0x01;  // alarm event 8 bit 0: EEPROM storage fault
+
+  TestableSeplosBmsBle bms;
+  text_sensor::TextSensor alarms;
+  bms.set_alarms_text_sensor(&alarms);
+
+  bms.decode(frame);
+
+  EXPECT_EQ(alarms.state,
+            "Cell voltage difference fault;MOSFET overtemperature protection;MOSFET high temperature alarm;"
+            "EEPROM storage fault");
+}
+
 TEST(SeplosBmsBleStatusTest, ConsolidatedAlarms) {
   TestableSeplosBmsBle bms;
   text_sensor::TextSensor alarms;
