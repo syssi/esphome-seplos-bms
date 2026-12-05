@@ -78,7 +78,7 @@ class TestSeplosBmsBleSensorLists:
 
     def test_sensor_defs_completeness(self):
         assert "total_voltage" in ble_sensor.SENSOR_DEFS
-        assert len(ble_sensor.SENSOR_DEFS) == 32
+        assert len(ble_sensor.SENSOR_DEFS) == 34
 
     def test_no_cell_keys_in_sensor_defs(self):
         for key in ble_sensor.SENSOR_DEFS:
@@ -92,7 +92,7 @@ class TestSeplosBmsBleBinarySensorConstants:
         assert (
             ble_binary_sensor.CONF_DISCHARGING in ble_binary_sensor.BINARY_SENSOR_DEFS
         )
-        assert len(ble_binary_sensor.BINARY_SENSOR_DEFS) == 4
+        assert len(ble_binary_sensor.BINARY_SENSOR_DEFS) == 5
 
 
 class TestSeplosBmsBleTextSensorConstants:

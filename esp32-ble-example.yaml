@@ -67,6 +67,8 @@ binary_sensor:
       name: "limiting current"
     online_status:
       name: "online status"
+    balancing:
+      name: "balancing"
 
 sensor:
   - platform: seplos_bms_ble
@@ -93,6 +95,10 @@ sensor:
       name: "alarm event 7 bitmask"
     alarm_event8_bitmask:
       name: "alarm event 8 bitmask"
+    balancing_bitmask:
+      name: "balancing bitmask"
+    disconnection_bitmask:
+      name: "disconnection bitmask"
     total_voltage:
       name: "total voltage"
     current:

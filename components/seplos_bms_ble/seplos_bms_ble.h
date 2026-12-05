@@ -53,6 +53,11 @@ class SeplosBmsBle :
   void set_alarm_event8_bitmask_sensor(sensor::Sensor *sensor) { alarm_event8_bitmask_sensor_ = sensor; }
   void set_alarms_text_sensor(text_sensor::TextSensor *sensor) { alarms_text_sensor_ = sensor; }
 
+  void set_balancing_bitmask_sensor(sensor::Sensor *sensor) { balancing_bitmask_sensor_ = sensor; }
+  void set_balancing_binary_sensor(binary_sensor::BinarySensor *sensor) { balancing_binary_sensor_ = sensor; }
+
+  void set_disconnection_bitmask_sensor(sensor::Sensor *sensor) { disconnection_bitmask_sensor_ = sensor; }
+
   void set_total_voltage_sensor(sensor::Sensor *total_voltage_sensor) { total_voltage_sensor_ = total_voltage_sensor; }
   void set_current_sensor(sensor::Sensor *current_sensor) { current_sensor_ = current_sensor; }
   void set_power_sensor(sensor::Sensor *power_sensor) { power_sensor_ = power_sensor; }
@@ -162,6 +167,7 @@ class SeplosBmsBle :
   binary_sensor::BinarySensor *discharging_binary_sensor_{nullptr};
   binary_sensor::BinarySensor *limiting_current_binary_sensor_{nullptr};
   binary_sensor::BinarySensor *online_status_binary_sensor_{nullptr};
+  binary_sensor::BinarySensor *balancing_binary_sensor_{nullptr};
 
   // Enhanced alarm bitmask and consolidated alarms text sensor
   sensor::Sensor *alarm_event1_bitmask_sensor_{nullptr};
@@ -198,6 +204,8 @@ class SeplosBmsBle :
   sensor::Sensor *state_of_health_sensor_{nullptr};
   sensor::Sensor *port_voltage_sensor_{nullptr};
   sensor::Sensor *battery_capacity_sensor_{nullptr};
+  sensor::Sensor *disconnection_bitmask_sensor_{nullptr};
+  sensor::Sensor *balancing_bitmask_sensor_{nullptr};
 
   text_sensor::TextSensor *software_version_text_sensor_{nullptr};
   text_sensor::TextSensor *device_model_text_sensor_{nullptr};

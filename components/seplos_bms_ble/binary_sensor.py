@@ -10,9 +10,11 @@ DEPENDENCIES = ["seplos_bms_ble"]
 
 CODEOWNERS = ["@syssi"]
 
+CONF_BALANCING = "balancing"
 CONF_LIMITING_CURRENT = "limiting_current"
 CONF_ONLINE_STATUS = "online_status"
 
+ICON_BALANCING = "mdi:scale-balance"
 ICON_CHARGING = "mdi:battery-charging"
 ICON_DISCHARGING = "mdi:power-plug"
 ICON_LIMITING_CURRENT = "mdi:car-speed-limiter"
@@ -28,6 +30,10 @@ BINARY_SENSOR_DEFS = {
     },
     CONF_ONLINE_STATUS: {
         "icon": ICON_ONLINE_STATUS,
+        "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
+    },
+    CONF_BALANCING: {
+        "icon": ICON_BALANCING,
         "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
     },
 }
