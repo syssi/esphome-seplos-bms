@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <cmath>
 #include "common.h"
 #include "frames.h"
 
@@ -204,6 +205,94 @@ TEST(SeplosBmsBleStatusTest, ConsolidatedAlarms) {
   bms.decode(SINGLE_MACHINE_FRAME);
 
   EXPECT_EQ(alarms.state, "No alarms");
+}
+
+// ── Balancing and disconnection states ────────────────────────────────────────
+
+// Offsets in SINGLE_MACHINE_FRAME (8 cells, 4 temperatures, 8 custom alarms)
+static constexpr size_t BALANCING_OFFSET = 79;
+static constexpr size_t DISCONNECTION_OFFSET = 80;
+
+// Extends SINGLE_MACHINE_FRAME to 16 cells: two balancing and two disconnection bytes
+static std::vector<uint8_t> make_16_cell_frame() {
+  std::vector<uint8_t> frame = SINGLE_MACHINE_FRAME;
+  frame[9] = 16;
+  for (int i = 0; i < 8; i++) {  // cell voltages 9-16 (3.304V)
+    frame.insert(frame.begin() + 26 + 2 * i, {0x0C, 0xE8});
+  }
+  frame.insert(frame.begin() + 78, 8, 0x00);  // cell voltage alarms 9-16
+  frame.insert(frame.begin() + 104, 0x00);    // balancing state cells 9-16
+  frame.insert(frame.begin() + 106, 0x00);    // disconnection state cells 9-16
+  return frame;
+}
+
+TEST(SeplosBmsBleStatusTest, NoBalancingOrDisconnection) {
+  TestableSeplosBmsBle bms;
+  binary_sensor::BinarySensor balancing;
+  bms.set_balancing_binary_sensor(&balancing);
+  sensor::Sensor balancing_bitmask, disconnection_bitmask;
+  bms.set_balancing_bitmask_sensor(&balancing_bitmask);
+  bms.set_disconnection_bitmask_sensor(&disconnection_bitmask);
+
+  bms.decode(SINGLE_MACHINE_FRAME);
+
+  EXPECT_FALSE(balancing.state);
+  EXPECT_FLOAT_EQ(balancing_bitmask.state, 0.0f);
+  EXPECT_FLOAT_EQ(disconnection_bitmask.state, 0.0f);
+}
+
+TEST(SeplosBmsBleStatusTest, BalancingAndDisconnection) {
+  std::vector<uint8_t> frame = SINGLE_MACHINE_FRAME;
+  frame[BALANCING_OFFSET] = 0x05;      // cells 1 and 3 balancing
+  frame[DISCONNECTION_OFFSET] = 0x80;  // cell 8 disconnected
+
+  TestableSeplosBmsBle bms;
+  binary_sensor::BinarySensor balancing;
+  bms.set_balancing_binary_sensor(&balancing);
+  sensor::Sensor balancing_bitmask, disconnection_bitmask;
+  bms.set_balancing_bitmask_sensor(&balancing_bitmask);
+  bms.set_disconnection_bitmask_sensor(&disconnection_bitmask);
+
+  bms.decode(frame);
+
+  EXPECT_TRUE(balancing.state);
+  EXPECT_FLOAT_EQ(balancing_bitmask.state, 0x05);
+  EXPECT_FLOAT_EQ(disconnection_bitmask.state, 0x80);
+}
+
+// Bit n is cell n+1, like the seplos_bms component: the first byte is the low byte
+TEST(SeplosBmsBleStatusTest, SixteenCellBitmaskByteOrder) {
+  std::vector<uint8_t> frame = make_16_cell_frame();
+  frame[103] = 0x01;  // balancing: cell 1
+  frame[104] = 0x80;  // balancing: cell 16
+  frame[105] = 0x00;
+  frame[106] = 0x02;  // disconnection: cell 10
+
+  TestableSeplosBmsBle bms;
+  sensor::Sensor cells[16];
+  for (int i = 0; i < 16; i++)
+    bms.set_cell_voltage_sensor(i, &cells[i]);
+  sensor::Sensor balancing_bitmask, disconnection_bitmask;
+  bms.set_balancing_bitmask_sensor(&balancing_bitmask);
+  bms.set_disconnection_bitmask_sensor(&disconnection_bitmask);
+
+  bms.decode(frame);
+
+  EXPECT_NEAR(cells[15].state, 3.304f, 0.001f);  // frame layout sanity check
+  EXPECT_FLOAT_EQ(balancing_bitmask.state, 0x8001);
+  EXPECT_FLOAT_EQ(disconnection_bitmask.state, 0x0200);
+}
+
+TEST(SeplosBmsBleStatusTest, BalancingStatesOutOfFrameAreIgnored) {
+  std::vector<uint8_t> frame = SINGLE_MACHINE_FRAME;
+  frame[70] = 0xFF;  // custom alarm volume pushes the balancing states past the frame end
+
+  TestableSeplosBmsBle bms;
+  sensor::Sensor balancing_bitmask;
+  bms.set_balancing_bitmask_sensor(&balancing_bitmask);
+
+  EXPECT_NO_FATAL_FAILURE(bms.decode(frame));
+  EXPECT_TRUE(std::isnan(balancing_bitmask.state));
 }
 
 // ── Null sensors do not crash ─────────────────────────────────────────────────
