@@ -46,6 +46,8 @@ CONF_ALARM_EVENT5_BITMASK = "alarm_event5_bitmask"
 CONF_ALARM_EVENT6_BITMASK = "alarm_event6_bitmask"
 CONF_ALARM_EVENT7_BITMASK = "alarm_event7_bitmask"
 CONF_ALARM_EVENT8_BITMASK = "alarm_event8_bitmask"
+CONF_BALANCING_BITMASK = "balancing_bitmask"
+CONF_DISCONNECTION_BITMASK = "disconnection_bitmask"
 
 CONF_STATE_OF_CHARGE = "state_of_charge"
 CONF_NOMINAL_CAPACITY = "nominal_capacity"
@@ -86,6 +88,8 @@ ICON_ALARM_EVENT5_BITMASK = "mdi:current-ac"
 ICON_ALARM_EVENT6_BITMASK = "mdi:battery-alert"
 ICON_ALARM_EVENT7_BITMASK = "mdi:alert-circle-outline"
 ICON_ALARM_EVENT8_BITMASK = "mdi:alert-circle-outline"
+ICON_BALANCING_BITMASK = "mdi:scale-balance"
+ICON_DISCONNECTION_BITMASK = "mdi:connection"
 
 UNIT_AMPERE_HOURS = "Ah"
 
@@ -209,6 +213,20 @@ SENSOR_DEFS = {
     CONF_ALARM_EVENT8_BITMASK: {
         "unit_of_measurement": UNIT_EMPTY,
         "icon": ICON_ALARM_EVENT8_BITMASK,
+        "accuracy_decimals": 0,
+        "device_class": DEVICE_CLASS_EMPTY,
+        "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
+    },
+    CONF_BALANCING_BITMASK: {
+        "unit_of_measurement": UNIT_EMPTY,
+        "icon": ICON_BALANCING_BITMASK,
+        "accuracy_decimals": 0,
+        "device_class": DEVICE_CLASS_EMPTY,
+        "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
+    },
+    CONF_DISCONNECTION_BITMASK: {
+        "unit_of_measurement": UNIT_EMPTY,
+        "icon": ICON_DISCONNECTION_BITMASK,
         "accuracy_decimals": 0,
         "device_class": DEVICE_CLASS_EMPTY,
         "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
