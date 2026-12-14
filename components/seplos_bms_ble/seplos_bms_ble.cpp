@@ -37,52 +37,52 @@ static void log_hex_chunked(const char *tag, const uint8_t *data, size_t size) {
 }
 
 static constexpr const char *const ALARM_EVENT1_MESSAGES[8] = {
-    "Voltage sensing failure",      // Bit 0
-    "Temperature sensing failure",  // Bit 1
-    "Current sensing failure",      // Bit 2
-    "Key switch failure",           // Bit 3
-    "Cell voltage diff failure",    // Bit 4
-    "Charging switch failure",      // Bit 5
-    "Discharge switch failure",     // Bit 6
-    "Current limit switch failure"  // Bit 7
+    "Voltage sensor fault",           // Bit 0
+    "Temperature sensor fault",       // Bit 1
+    "Current sensor fault",           // Bit 2
+    "Key switch fault",               // Bit 3
+    "Cell voltage difference fault",  // Bit 4
+    "Charge switch fault",            // Bit 5
+    "Discharge switch fault",         // Bit 6
+    "Current limit switch fault"      // Bit 7
 };
 
 static constexpr const char *const ALARM_EVENT2_MESSAGES[8] = {
-    "Single high voltage alarm",       // Bit 0
-    "Single overvoltage protection",   // Bit 1
-    "Single low voltage alarm",        // Bit 2
-    "Single undervoltage protection",  // Bit 3
-    "Total high voltage alarm",        // Bit 4
-    "Total overvoltage protection",    // Bit 5
-    "Total low voltage alarm",         // Bit 6
-    "Total undervoltage protection"    // Bit 7
+    "Cell high voltage alarm",       // Bit 0
+    "Cell overvoltage protection",   // Bit 1
+    "Cell low voltage alarm",        // Bit 2
+    "Cell undervoltage protection",  // Bit 3
+    "Pack high voltage alarm",       // Bit 4
+    "Pack overvoltage protection",   // Bit 5
+    "Pack low voltage alarm",        // Bit 6
+    "Pack undervoltage protection"   // Bit 7
 };
 
 static constexpr const char *const ALARM_EVENT3_MESSAGES[8] = {
-    "Charging high temp alarm",       // Bit 0
-    "Charging overtemp protection",   // Bit 1
-    "Charging low temp alarm",        // Bit 2
-    "Charging undertemp protection",  // Bit 3
-    "Discharge high temp alarm",      // Bit 4
-    "Discharge overtemp protection",  // Bit 5
-    "Discharge low temp alarm",       // Bit 6
-    "Discharge undertemp protection"  // Bit 7
+    "Charge high temperature alarm",         // Bit 0
+    "Charge overtemperature protection",     // Bit 1
+    "Charge low temperature alarm",          // Bit 2
+    "Charge undertemperature protection",    // Bit 3
+    "Discharge high temperature alarm",      // Bit 4
+    "Discharge overtemperature protection",  // Bit 5
+    "Discharge low temperature alarm",       // Bit 6
+    "Discharge undertemperature protection"  // Bit 7
 };
 
 static constexpr const char *const ALARM_EVENT4_MESSAGES[8] = {
-    "Ambient high temp alarm",       // Bit 0
-    "Ambient overtemp protection",   // Bit 1
-    "Ambient low temp alarm",        // Bit 2
-    "Ambient undertemp protection",  // Bit 3
-    "Power overtemp protection",     // Bit 4
-    "Power high temp alarm",         // Bit 5
-    "Battery low temp heating",      // Bit 6
-    "Secondary trip protection"      // Bit 7
+    "Environment high temperature alarm",       // Bit 0
+    "Environment overtemperature protection",   // Bit 1
+    "Environment low temperature alarm",        // Bit 2
+    "Environment undertemperature protection",  // Bit 3
+    "MOSFET overtemperature protection",        // Bit 4
+    "MOSFET high temperature alarm",            // Bit 5
+    "Cell low temperature heating",             // Bit 6
+    "Secondary trip protection"                 // Bit 7
 };
 
 static constexpr const char *const ALARM_EVENT5_MESSAGES[8] = {
-    "Charging overcurrent alarm",        // Bit 0
-    "Charging overcurrent protection",   // Bit 1
+    "Charge overcurrent alarm",          // Bit 0
+    "Charge overcurrent protection",     // Bit 1
     "Discharge overcurrent alarm",       // Bit 2
     "Discharge overcurrent protection",  // Bit 3
     "Transient overcurrent protection",  // Bit 4
@@ -92,14 +92,14 @@ static constexpr const char *const ALARM_EVENT5_MESSAGES[8] = {
 };
 
 static constexpr const char *const ALARM_EVENT6_MESSAGES[8] = {
-    "Charging high voltage protection",    // Bit 0
-    "Intermittent power replenishment",    // Bit 1
-    "Remaining capacity alarm",            // Bit 2
-    "Remaining capacity protection",       // Bit 3
-    "Low voltage charging prohibited",     // Bit 4
-    "Output reverse polarity protection",  // Bit 5
-    "Output connection failure",           // Bit 6
-    "Internal alarm"                       // Bit 7
+    "Charge high voltage protection",         // Bit 0
+    "Intermittent recharge waiting",          // Bit 1
+    "Residual capacity alarm",                // Bit 2
+    "Residual capacity protection",           // Bit 3
+    "Cell low voltage charging prohibition",  // Bit 4
+    "Output reverse polarity protection",     // Bit 5
+    "Output connection fault",                // Bit 6
+    "Internal alarm"                          // Bit 7
 };
 
 static constexpr const char *const ALARM_EVENT7_MESSAGES[8] = {
@@ -114,14 +114,14 @@ static constexpr const char *const ALARM_EVENT7_MESSAGES[8] = {
 };
 
 static constexpr const char *const ALARM_EVENT8_MESSAGES[8] = {
-    "EEP storage failure",              // Bit 0
-    "RTC clock failure",                // Bit 1
-    "Voltage calibration not done",     // Bit 2
-    "Current calibration not done",     // Bit 3
-    "Zero point calibration not done",  // Bit 4
-    "Calendar not synchronized",        // Bit 5
-    "Internal system error 6",          // Bit 6
-    "Internal system error 7"           // Bit 7
+    "EEPROM storage fault",               // Bit 0
+    "Real-time clock error",              // Bit 1
+    "Voltage calibration not performed",  // Bit 2
+    "Current calibration not performed",  // Bit 3
+    "Zero calibration not performed",     // Bit 4
+    "Calendar not synchronized",          // Bit 5
+    "Internal system error 6",            // Bit 6
+    "Internal system error 7"             // Bit 7
 };
 
 static const uint16_t SEPLOS_BMS_SERVICE_UUID = 0xFF00;
