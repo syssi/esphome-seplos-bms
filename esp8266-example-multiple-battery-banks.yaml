@@ -124,6 +124,41 @@ sensor:
     state_of_charge:
       name: "state of charge"
       device_id: device0
+    # Alarm event bitmask sensors
+    alarm_event1_bitmask:
+      name: "alarm event 1 bitmask"
+      device_id: device0
+    alarm_event2_bitmask:
+      name: "alarm event 2 bitmask"
+      device_id: device0
+    alarm_event3_bitmask:
+      name: "alarm event 3 bitmask"
+      device_id: device0
+    alarm_event4_bitmask:
+      name: "alarm event 4 bitmask"
+      device_id: device0
+    alarm_event5_bitmask:
+      name: "alarm event 5 bitmask"
+      device_id: device0
+    alarm_event6_bitmask:
+      name: "alarm event 6 bitmask"
+      device_id: device0
+    alarm_event7_bitmask:
+      name: "alarm event 7 bitmask"
+      device_id: device0
+    alarm_event8_bitmask:
+      name: "alarm event 8 bitmask"
+      device_id: device0
+    # Balancing and disconnection sensors
+    balancing_bitmask:
+      name: "balancing bitmask"
+      device_id: device0
+    disconnection_bitmask:
+      name: "disconnection bitmask"
+      device_id: device0
+    system_status_bitmask:
+      name: "system status bitmask"
+      device_id: device0
 
   - platform: seplos_bms
     seplos_bms_id: battery_bank1
@@ -151,6 +186,41 @@ sensor:
     state_of_charge:
       name: "state of charge"
       device_id: device1
+    # Alarm event bitmask sensors
+    alarm_event1_bitmask:
+      name: "alarm event 1 bitmask"
+      device_id: device1
+    alarm_event2_bitmask:
+      name: "alarm event 2 bitmask"
+      device_id: device1
+    alarm_event3_bitmask:
+      name: "alarm event 3 bitmask"
+      device_id: device1
+    alarm_event4_bitmask:
+      name: "alarm event 4 bitmask"
+      device_id: device1
+    alarm_event5_bitmask:
+      name: "alarm event 5 bitmask"
+      device_id: device1
+    alarm_event6_bitmask:
+      name: "alarm event 6 bitmask"
+      device_id: device1
+    alarm_event7_bitmask:
+      name: "alarm event 7 bitmask"
+      device_id: device1
+    alarm_event8_bitmask:
+      name: "alarm event 8 bitmask"
+      device_id: device1
+    # Balancing and disconnection sensors
+    balancing_bitmask:
+      name: "balancing bitmask"
+      device_id: device1
+    disconnection_bitmask:
+      name: "disconnection bitmask"
+      device_id: device1
+    system_status_bitmask:
+      name: "system status bitmask"
+      device_id: device1
 
   - platform: seplos_bms
     seplos_bms_id: battery_bank2
@@ -177,6 +247,41 @@ sensor:
       device_id: device2
     state_of_charge:
       name: "state of charge"
+      device_id: device2
+    # Alarm event bitmask sensors
+    alarm_event1_bitmask:
+      name: "alarm event 1 bitmask"
+      device_id: device2
+    alarm_event2_bitmask:
+      name: "alarm event 2 bitmask"
+      device_id: device2
+    alarm_event3_bitmask:
+      name: "alarm event 3 bitmask"
+      device_id: device2
+    alarm_event4_bitmask:
+      name: "alarm event 4 bitmask"
+      device_id: device2
+    alarm_event5_bitmask:
+      name: "alarm event 5 bitmask"
+      device_id: device2
+    alarm_event6_bitmask:
+      name: "alarm event 6 bitmask"
+      device_id: device2
+    alarm_event7_bitmask:
+      name: "alarm event 7 bitmask"
+      device_id: device2
+    alarm_event8_bitmask:
+      name: "alarm event 8 bitmask"
+      device_id: device2
+    # Balancing and disconnection sensors
+    balancing_bitmask:
+      name: "balancing bitmask"
+      device_id: device2
+    disconnection_bitmask:
+      name: "disconnection bitmask"
+      device_id: device2
+    system_status_bitmask:
+      name: "system status bitmask"
       device_id: device2
 
 binary_sensor:
@@ -185,15 +290,151 @@ binary_sensor:
     online_status:
       name: "online status"
       device_id: device0
+    charging:
+      name: "charging"
+      device_id: device0
+    discharging:
+      name: "discharging"
+      device_id: device0
+    voltage_protection:
+      name: "voltage protection"
+      device_id: device0
+    temperature_protection:
+      name: "temperature protection"
+      device_id: device0
+    current_protection:
+      name: "current protection"
+      device_id: device0
+    soc_protection:
+      name: "soc protection"
+      device_id: device0
+    balancing:
+      name: "balancing"
+      device_id: device0
+    warning:
+      name: "warning"
+      device_id: device0
+    protection:
+      name: "protection"
+      device_id: device0
+    system_fault:
+      name: "system fault"
+      device_id: device0
 
   - platform: seplos_bms
     seplos_bms_id: battery_bank1
     online_status:
       name: "online status"
       device_id: device1
+    charging:
+      name: "charging"
+      device_id: device1
+    discharging:
+      name: "discharging"
+      device_id: device1
+    voltage_protection:
+      name: "voltage protection"
+      device_id: device1
+    temperature_protection:
+      name: "temperature protection"
+      device_id: device1
+    current_protection:
+      name: "current protection"
+      device_id: device1
+    soc_protection:
+      name: "soc protection"
+      device_id: device1
+    balancing:
+      name: "balancing"
+      device_id: device1
+    warning:
+      name: "warning"
+      device_id: device1
+    protection:
+      name: "protection"
+      device_id: device1
+    system_fault:
+      name: "system fault"
+      device_id: device1
 
   - platform: seplos_bms
     seplos_bms_id: battery_bank2
     online_status:
       name: "online status"
+      device_id: device2
+    charging:
+      name: "charging"
+      device_id: device2
+    discharging:
+      name: "discharging"
+      device_id: device2
+    voltage_protection:
+      name: "voltage protection"
+      device_id: device2
+    temperature_protection:
+      name: "temperature protection"
+      device_id: device2
+    current_protection:
+      name: "current protection"
+      device_id: device2
+    soc_protection:
+      name: "soc protection"
+      device_id: device2
+    balancing:
+      name: "balancing"
+      device_id: device2
+    warning:
+      name: "warning"
+      device_id: device2
+    protection:
+      name: "protection"
+      device_id: device2
+    system_fault:
+      name: "system fault"
+      device_id: device2
+
+text_sensor:
+  - platform: seplos_bms
+    seplos_bms_id: battery_bank0
+    errors:
+      name: "errors"
+      device_id: device0
+    warning:
+      name: "warning"
+      device_id: device0
+    protection:
+      name: "protection"
+      device_id: device0
+    system_fault:
+      name: "system fault"
+      device_id: device0
+
+  - platform: seplos_bms
+    seplos_bms_id: battery_bank1
+    errors:
+      name: "errors"
+      device_id: device1
+    warning:
+      name: "warning"
+      device_id: device1
+    protection:
+      name: "protection"
+      device_id: device1
+    system_fault:
+      name: "system fault"
+      device_id: device1
+
+  - platform: seplos_bms
+    seplos_bms_id: battery_bank2
+    errors:
+      name: "errors"
+      device_id: device2
+    warning:
+      name: "warning"
+      device_id: device2
+    protection:
+      name: "protection"
+      device_id: device2
+    system_fault:
+      name: "system fault"
       device_id: device2

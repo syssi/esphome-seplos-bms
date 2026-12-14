@@ -41,4 +41,39 @@ static const std::vector<uint8_t> TELEMETRY_FRAME = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // reserved
 };
 
+// Source: alarm response (CID2=0x44) of tests/esp8266-fake-bms.yaml
+// ASCII: ~20004600A06000010F000000000000000000000000000000
+//         060000000000000000140000000000000300000200000000000000000002EB74\r
+// 15 cells, 6 temperature sensors, no alarms, charge + discharge switch on, charging
+static const std::vector<uint8_t> ALARM_FRAME = {
+    0x20, 0x00, 0x46, 0x00, 0xA0, 0x60,              // header: VER ADR CID1 RTN LCHKSUM LENID
+    0x00, 0x01,                                      // data flag, command group (pack address 1)
+    0x0F,                                            // cells = 15
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // cell alarms 1-8
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,        // cell alarms 9-15
+    0x06,                                            // temperature sensors = 6
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,              // temperature alarms 1-6
+    0x00,                                            // charge/discharge current alarm
+    0x00,                                            // total voltage alarm
+    0x14,                                            // custom alarms = 20
+    0x00,                                            // [34] alarm event 1 (hardware faults)
+    0x00,                                            // [35] alarm event 2 (voltage)
+    0x00,                                            // [36] alarm event 3 (cell temperature)
+    0x00,                                            // [37] alarm event 4 (environment temperature)
+    0x00,                                            // [38] alarm event 5 (current)
+    0x00,                                            // [39] alarm event 6 (charge/output)
+    0x03,                                            // [40] on-off state: discharge + charge switch on
+    0x00,                                            // [41] equilibrium state 1 (cells 1-8)
+    0x00,                                            // [42] equilibrium state 2 (cells 9-16)
+    0x02,                                            // [43] system state: charging
+    0x00,                                            // [44] disconnection state 1 (cells 1-8)
+    0x00,                                            // [45] disconnection state 2 (cells 9-16)
+    0x00,                                            // [46] alarm event 7
+    0x00,                                            // [47] alarm event 8
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x02,              // reserved
+};
+
+// Offset of alarm event 1 in ALARM_FRAME (9 + cells + 1 + temperatures + 3)
+static constexpr size_t ALARM_FRAME_EVENTS_OFFSET = 34;
+
 }  // namespace esphome::seplos_bms::testing
